@@ -139,3 +139,42 @@ The strongest version of a multi-agent system would combine:
 - Gas Town's **Git-backed durability** for coding work with Closed-Loop Agents' **relational queryability** for operational analytics
 
 The fundamental lesson from both systems is the same: **autonomous agents need external structure.** Neither system trusts agents to self-organize. Both impose rigid external loops -- GUPP hooks and Deacon patrols in Gas Town, heartbeat crons and proposal pipelines in Closed-Loop Agents -- that keep the system moving independent of any individual agent's behavior. The difference is in grain size: Gas Town orchestrates at the workflow-step level with AI supervisors, while Closed-Loop Agents orchestrates at the task level with deterministic code.
+
+---
+
+## 5. Ratings (1-5 Scale)
+
+| Dimension | Gas Town | Closed-Loop Agents |
+|-----------|:--------:|:------------------:|
+| **Codebase Simplicity** | 2 | 4 |
+| **System Resilience** | 3 | 4 |
+| **Extensibility** | 4 | 3 |
+| **Autonomous Agent Achievement** | 3 | 4 |
+
+### Codebase Simplicity
+
+**Gas Town: 2/5** -- 189k lines of Go, 100% vibe coded, never read by its creator. Seven agent roles, the full MEOW stack (Beads, Epics, Molecules, Protomolecules, Formulas), tmux orchestration, Git-as-data-plane. The learning curve is steep -- Yegge himself needed 25+ pages just to explain "the barest basics."
+
+**Closed-Loop Agents: 4/5** -- 4 core tables, one proposal entry point, workers are simple poll loops. The article is literally a build tutorial a beginner can follow. Each chapter adds one feature independently. The mental model (trigger -> proposal -> mission -> step -> event -> reaction -> loop) fits in one sentence.
+
+### System Resilience
+
+**Gas Town: 3/5** -- NDI (Nondeterministic Idempotence) is clever: if it crashes, throw another session at it. But GUPP doesn't always work ("Claude Code is so miserably polite"), requiring nudge hacks and Boot the Dog just to keep the Deacon alive. The system tolerates failure by design, but it also *produces* a lot of failure that it then has to tolerate.
+
+**Closed-Loop Agents: 4/5** -- Heartbeat jobs are try-catch isolated. Workers have circuit breakers (3 failures = auto-disable). Stale steps are recovered. Atomic claiming prevents duplicate work. Cap gates prevent runaway behavior. The weak point is the single heartbeat cron -- if that dies, the whole system flatlines.
+
+### Extensibility
+
+**Gas Town: 4/5** -- Formulas in TOML can define arbitrary workflows. The Mol Mall concept (a marketplace for workflow templates) shows the path to an ecosystem. Plugins run as molecule steps in patrol loops. The composability of the MEOW stack means you can wrap any workflow with additional steps (e.g., Rule of Five). The limitation is that everything must live in the Gas Town/Beads universe.
+
+**Closed-Loop Agents: 3/5** -- Adding a new agent is a config entry. Adding a new step kind is a new worker file. Trigger rules and reaction patterns are JSON in the policy table. But workflows are flat (mission -> steps), so complex orchestration patterns require chaining through the reaction matrix, which gets indirect fast. No workflow composition or templating.
+
+### Autonomous Agent Achievement
+
+**Gas Town: 3/5** -- It achieves impressive *scale* of autonomy (20-30 agents running overnight), but requires heavy human involvement -- the Overseer must design features, file plans, sling work, kick stuck workers, and manage tmux. The agents don't decide *what* to work on; they execute what the human feeds them. It's autonomy of execution, not autonomy of intent.
+
+**Closed-Loop Agents: 4/5** -- Agents propose their own work (initiative system), react to each other's output (reaction matrix), learn from outcomes (memory), evolve their personalities (voice evolution), and maintain relationships (affinity drift). The system genuinely runs without babysitting. The trade-off is narrower scope -- it's autonomous within a bounded domain (content/social), not open-ended.
+
+### Bottom Line
+
+Gas Town is a **power tool for experts** -- high ceiling, high floor, high cost. Closed-Loop Agents is a **well-designed appliance** -- lower ceiling, but accessible, resilient, and genuinely autonomous within its domain.
